@@ -1,0 +1,25 @@
+# Installed/runtime state, not source
+/engine/
+/runtime/
+/downloads/
+/models/
+/logs/
+/config.json
+/config.json.*
+/web/model-defaults.json
+*.basalt
+*.gguf
+*.safetensors
+*.part
+*.part.*
+*.exe
+*.dll
+*.zip
+*.log
+*.bak
+.venv/
+__pycache__/
+.env
+.env.*
+.DS_Store
+Thumbs.db
