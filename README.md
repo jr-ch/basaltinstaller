@@ -1,144 +1,63 @@
-Basalt Portable Installer 2.6.2 - BETA
-Windows x64 / NVIDIA Blackwell sm_120
-Provided by www.jakobrohrbach.ch
+# Basalt Portable Installer & Local AI Chat
 
-QUICK START
-1. Extract this ZIP to a dedicated folder. Run Check-Hardware.cmd if desired.
-2. Run Setup.cmd as a normal user. Choose a writable installation folder,
-   model folder, Basalt release, API and web ports (defaults 8080/8081).
-   Both ports must differ. Existing listeners are shown before downloads;
-   choose free ports, or keep occupied ports for a later start.
-3. Confirm the paths and ports. The installer downloads Basalt, cuBLAS, uv,
-   installs local Python 3.13 and locked packages, then runs basalt doctor.
-   The upstream doctor may still report its own default port 8080.
-4. Select a catalogue model, local file L<number>, P (full path including
-   filename and .basalt), D (custom HTTPS URL), or S to skip. Known model
-   filenames are checked against the current catalogue's size and SHA256.
-   Older revisions with identical names may be rejected; the catalogue is
-   pinned by digest, not by revision URL. No automatic file deletion.
-5. Set context length; choose Y/Enter to start or N to finish. Later use
-   Start.cmd and Stop.cmd in the installed folder. The web interface opens
-   automatically. All listening servers bind to 127.0.0.1.
+**Windows x64 · NVIDIA Blackwell · v2.6.2 Public Beta**
 
-REQUIREMENTS
-Windows 10 build 18362 or newer, native x64, installed NVIDIA Blackwell
-compute capability 12.0 driver, 8 GB-class VRAM, 32 GB-class RAM (installer
-policy), adequate free storage and internet. Actual model requirements vary.
-No administrator rights needed for installation to a writable directory.
+An independent portable installer and browser-based chat client for the [Basalt inference engine](https://github.com/jesdga95/basalt). Provided by [Jakob Rohrbach](https://www.jakobrohrbach.ch/). Not an official Basalt product or a fork of the engine.
 
-MODEL VALIDATION
-Supports single-file Basalt format V2. Multipart/V3 packs are not supported
-by this installer, even though Basalt 0.8.0 supports them. Downloads use
-.part, source URL sidecar and curl resume. HTTPS redirects only. HTML
-responses and invalid magic BASALTMF are rejected. Header version, section
-count and declared file length are checked. Known models also require the
-catalogue SHA256 and approximate size. Unknown models without a supplied
-SHA256 receive header checks only; these are not a full integrity or trust
-verification. The engine performs its own checks. A failed existing file or
-partial is never silently overwritten: inspect and move it aside before retry.
-Catalogue downloads have a 12-character SHA256 prefix so different revisions
-can coexist. Keep the large verified file; the tiny HTML impostor is not a
-model. At startup header validation is repeated, not the full SHA256 hash.
-Format reference: https://github.com/jesdga95/basalt/blob/main/docs/model-file.md
+## Download and quick start
 
-CHAT
-The web UI is self-contained, with no CDN assets. Completed turns remain
-visible and are sent as conversation history. Cancelled/failed turns remain
-visible but are not sent as history; retry from the restored prompt. A
-length-limited completed response is marked and remains in history.
-New Chat retains prior chats; use the selector to switch, rename or delete.
-Ctrl+Enter sends a message. The composer stays at the bottom; scroll through
-previous turns independently. Markdown, Delphi highlighting, code copying,
-request settings, per-response benchmark JSON and optional Thinking remain.
-JSON import/export and Markdown export are available. JSON contains the chat
-and its metadata, including Thinking if supplied. Chats use browser localStorage
-for this origin and model profile. Clearing site data, changing port, model,
-installation path or browser may hide/remove saved chats. Export before making
-such changes. Storage quota is limited; export long conversations. Chats are
-not encrypted by the app. The context indicator reports the last API usage,
-including Thinking, not an exact prediction of the next request's length.
-No automatic truncation of history. Start a new chat when context fills up.
-Chat defaults: Low, temperature 0.6, top_p 0.95 for catalogue models; other
-models use API defaults. Seed is not fixed. Recommendations are provisional.
+Open the repository's **Releases** tab and download `Basalt-Portable-Installer-v2.6.2.zip` (not the update ZIP for a first installation). Verify its SHA-256 against `SHA256SUMS.txt` from the same release. Extract to a dedicated folder, inspect the scripts if desired, and run `Setup.cmd` as a normal user. Select writable installation and model directories, engine version, free API/web ports, a model and context size. Start immediately or later using `Start.cmd`. Use `Stop.cmd` to stop the runtime.
 
-UPGRADE EXISTING 2.4.5 / 2.4.4
-Stop the runtime first, check the listening ports and close existing servers.
-Back up config.json, Welcome.txt and the current web/index.html. Copy
-Installer.ps1, Runtime.ps1, sources.json, models.json and web/index.html from
-this ZIP into the existing installed directory; preserve config.json and
-custom Welcome.txt. Existing ports are retained. For different ports edit
-apiPort/webPort in config.json while stopped (or run Setup again). Start.cmd
-publishes model-defaults.json with the API port and context. V2.5.1 starts
-WebServer.py (standard library only) with no-cache headers and opens a
-versioned URL. Ctrl+F5 is normally unnecessary.
-For new installations, extract the complete ZIP and run Setup.cmd.
-The optional {{VERSION}} placeholder in Welcome.txt is replaced from
-sources.json at display time; custom text is not overwritten. Old customized
-welcome files with hardcoded version strings may still show old versions.
+The installer downloads the engine, NVIDIA cuBLAS, uv, Python and the engine's locked Python dependencies. Model download is optional. Internet is required for installation; the default local chat does not require a cloud service. No third-party binaries or model weights are bundled. An appropriate NVIDIA driver must already be installed.
 
-SOURCES / SECURITY
-https://github.com/jesdga95/basalt/releases
-https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/
-https://github.com/astral-sh/uv/releases
-https://github.com/astral-sh/python-build-standalone/releases
-https://huggingface.co/florian862-art/Qwen4-35B-A3B-STQ-Basalt
-No third-party binaries included. Review all third-party licences and source
-code. Basalt archive digest used where provided; NVIDIA hash is optional in
-sources.json; signed release manifest verification not implemented. uv is
-currently selected from latest release; exact versions may change. Stop only
-owns the installation's job group and offers cleanup of matching Python
-listeners after confirmation. Foreign processes are never killed automatically.
-Parallel installs with different ports can compete for GPU/RAM. The web UI
-uses browser-local storage and a local API by default; changing the API field
-changes the destination of prompts. The installer does not add a firewall rule.
+## Features
 
-VALIDATION STATUS
-BETA: JS syntax checked; Chromium with mock fetch and simulated localStorage
-verified two consecutive turns, full history on second request, configured
-API port and defaults, escaped HTML, storage payload, new chat, chat switching
-and JSON import. Real HTTP navigation in the test environment was blocked;
-no real Basalt inference, Windows PowerShell execution, actual browser storage
-quota or live port conflict test performed. Test before public release.
+- Hardware checks, separate model directory, configurable loopback ports (8080 API / 8081 web by default).
+- Model catalogue, local files and custom HTTPS model URLs, resumable downloads and model header validation; catalogue SHA-256 verification.
+- Local conversation history, Markdown and code highlighting, streaming, search, chat branching, response comparison.
+- Text/code attachments (UTF-8, up to 256 KiB per request), JSON import/export, Markdown and standalone HTML export, browser print / Save as PDF.
+- Hidden / Compact / Detailed performance statistics, optional statistics in document exports, model-specific request settings.
+- Local web server with no-cache headers; no external web libraries or CDN assets.
 
-V2.5.1 UPDATE
-Stop the installed runtime first. Copy Installer.ps1, Runtime.ps1,
-WebServer.py, sources.json and web/index.html into the installed folder.
-Keep config.json, models and customized Welcome.txt. Run Start.cmd.
-The new HTTP cache headers were tested locally on Python; Windows startup
-and orphan cleanup with the new server still require a Windows test.
+## Requirements
 
-V2.6.0 CHAT UPDATE
-Stop the runtime and extract the update ZIP into the installation folder.
-Only sources.json, README.txt and web/index.html change. Start normally.
-Existing browser storage keys, chat format, configuration and runtime are unchanged.
-HTML export is self-contained, offline and contains the displayed prompt, answer,
-request parameters and metrics (not hidden thinking). Markdown/JSON remain available.
-PDF / Drucken opens the browser print dialog; choose Save as PDF.
-Search scans locally stored chat titles, prompts and answers, returning up to 100 hits.
-Edit or resend a prior message creates a separate chat branch, preserving the
-original; edit the prepared prompt or adjust settings and click Senden.
-Response comparison selects two previously saved responses, including imported
-chats or responses generated with different API endpoints/models. It does not
-launch multiple models or issue parallel requests.
-File attachment accepts UTF-8 text/code only, up to 256 KiB combined per request.
-File contents are appended to the prompt, sent to the currently configured API,
-and stored with the chat; context limits still apply. No PDF/image parsing.
-V2.6.0 validation: Node syntax check and Chromium DOM test with mocked API and
-storage passed: history, search, comparison, HTML export (escaped model text),
-print invocation, branching, file attachment, and storage reload. Actual browser
-PDF saving, real Basalt requests and Windows runtime not tested here.
+| Component | Installer requirement |
+|---|---|
+| OS | Native Windows x64, build 18362 or newer (use a supported Windows version) |
+| GPU | NVIDIA Blackwell, compute capability 12.0 |
+| VRAM | At least 7800 MiB (8 GB class); model-dependent |
+| RAM | At least 30 GiB (32 GB class); 24 GiB free recommended |
+| Storage | Space for runtime, archives, model and partial downloads |
+| Network | HTTPS access to upstream download services during setup |
 
-V2.6.1 DISPLAY UPDATE
-Choose Hidden, Compact (default) or Detailed in the chat toolbar.
-The display preference is stored locally in the browser; no data is removed.
-Context information, error messages and response actions remain available.
-The separate export checkbox includes full metrics and request parameters in
-Markdown, HTML and print/PDF; default off. JSON backup and response comparison
-always retain full statistics. Update sources.json, README.txt and web/index.html.
+These are installer policies, not universal Basalt requirements. Other GPU architectures, Linux and macOS are not supported by this installer. The default engine tag is v0.8.0; uv is selected from its latest release, Python from the 3.13 series. Versions can therefore vary.
 
-V2.6.2 ABOUT / WEBSITE
-The chat header links to https://www.jakobrohrbach.ch/ and includes an About
-/ Impressum dialog identifying the independent installer and web client.
-The external website opens only when clicked, in a new tab, with no referrer.
-No external assets or new runtime dependencies. Update sources.json, README.txt
-and web/index.html. Existing chats and preferences are unchanged.
+### Included model catalogue
+
+| Variant | Approx. file size | Minimum VRAM policy |
+|---|---:|---:|
+| Qwen4-35B-A3B STQ 2.500 bpw | 24.68 GiB | 7800 MiB |
+| Qwen4-35B-A3B STQ 2.750 bpw | 25.62 GiB | 11700 MiB |
+| Qwen4-35B-A3B STQ 3.000 bpw | 26.56 GiB | 15600 MiB |
+
+Catalogue source: [florian862-art/Qwen4-35B-A3B-STQ-Basalt](https://huggingface.co/florian862-art/Qwen4-35B-A3B-STQ-Basalt). Only single-file Basalt V2 format is supported by installer validation; multipart/V3 packs are not supported. Catalogue URLs track `main` while hashes pin specific content: a changed upstream file will fail verification rather than silently update. Older revisions may be rejected.
+
+## Updating
+
+For an installed v2.6.1, stop the runtime, back up configuration and export important chats, extract `Basalt-Update-v2.6.2.zip` into the installed directory, overwrite the three updated files and run `Start.cmd`. The update is not a cumulative upgrade from older versions. For earlier versions use the full package and consult `README.txt`; back up before upgrading.
+
+## Privacy and security
+
+Chats, attachments and settings are stored in browser localStorage, not encrypted by this application. Export important chats before clearing site data or changing browser, port, installation path or model. JSON backups can contain prompts, reasoning and statistics. Do not publish private chat exports or logs. Attachments are sent as text to the configured API. Changing the API URL may transmit prompts to another host. Default servers listen on 127.0.0.1; do not expose them to a network without a separate security design. Localhost is not an authentication boundary.
+
+Downloads use HTTPS. Catalogue hashes are checked, but the NVIDIA archive hash is currently unset, release digests depend on upstream availability, and signed release verification is not implemented. Unknown models receive structural checks, not authenticity verification. Review scripts and third-party terms before running. The project is unsigned and provided as a beta; no formal security audit has been performed.
+
+## Reference hardware and testing
+
+Development testing included a Dell Pro Max 16 Premium with Intel Core Ultra 9 285H, NVIDIA RTX PRO 3000 Blackwell Laptop GPU (12 GB) and 64 GB-class RAM. The maintainer reported successful operation of earlier 2.5.1/2.6 releases on this hardware. v2.6.2 is a small About/website update; full Windows regression and testing across other GPUs remain outstanding. No performance guarantees or comparative benchmark claims are made for this release.
+
+See [test checklist](docs/TESTING.md), [changelog](CHANGELOG.md), [security policy](SECURITY.md), [third-party notices](THIRD_PARTY_NOTICES.md) and the detailed [installer manual](README.txt).
+
+## Support and licensing
+
+Use Issues for reproducible installer/web-client problems. Engine-specific issues belong upstream after reproduction independently of this installer. Website: https://www.jakobrohrbach.ch/. See the repository license, once selected by the publisher, and the separate terms of downloaded components.

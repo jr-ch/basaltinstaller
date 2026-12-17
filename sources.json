@@ -1,0 +1,16 @@
+{
+  "basaltTag": "v0.8.0",
+  "uvTag": "latest",
+  "python": "3.13",
+  "cublasUrl": "https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-13.11.0.59-archive.zip",
+  "cublasSha256": "",
+  "hardware": {
+    "computeCapabilities": [
+      "12.0"
+    ],
+    "minVRAMMiB": 7800,
+    "minSystemRAMGiB": 30,
+    "recommendedFreeRAMGiB": 24
+  },
+  "installerVersion": "2.6.2"
+}

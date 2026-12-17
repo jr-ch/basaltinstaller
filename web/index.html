@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basalt Local AI Chat – V2.6.2</title>
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#0f1115;
+    --panel:#171a21;
+    --panel-2:#1d2230;
+    --border:#2a3142;
+    --text:#e8ecf3;
+    --muted:#9aa7bd;
+    --accent:#4ea1ff;
+    --accent-2:#2f7de0;
+    --ok:#7fd38a;
+    --danger:#ff7a7a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    padding:24px;
+    font:16px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+  .wrap{width:100%;margin:0 auto}
+  h2{margin:0 0 18px 0;font-size:24px}
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px;
+    box-shadow:0 8px 24px rgba(0,0,0,.25);
+  }
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  label{color:var(--muted)}
+  input,textarea,button{
+    font:inherit;
+    border-radius:10px;
+    border:1px solid var(--border);
+  }
+  input,textarea{
+    width:100%;
+    padding:12px;
+    background:var(--panel-2);
+    color:var(--text);
+  }
+  input:focus,textarea:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(78,161,255,.15);
+  }
+  textarea{resize:vertical}
+  #prompt{height:140px;font:15px Consolas,"Cascadia Code","Courier New",monospace}
+  #out,#think{font:15px Consolas,"Cascadia Code","Courier New",monospace}
+  #out{height:56vh}
+  #think{height:180px}
+  .api{flex:1 1 420px;min-width:280px}
+  .buttons{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+  button{
+    background:#20283a;
+    color:var(--text);
+    padding:10px 14px;
+    cursor:pointer;
+  }
+  button:hover{background:#273149}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  #send{background:var(--accent);border-color:var(--accent-2);color:#fff}
+  #send:hover{background:#6db0ff}
+  #stop{background:#422327;border-color:#5a2a31;color:#ffd5d5}
+  #status{
+    display:block;
+    min-height:24px;
+    margin:6px 0 12px;
+    color:var(--muted);
+  }
+  details{margin-top:14px}
+  summary{cursor:pointer;color:var(--muted);margin-bottom:10px}
+
+  :root{--reader-size:16px}
+  #rendered{height:56vh;min-height:180px;resize:vertical;overflow:auto;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:20px;font-size:var(--reader-size);line-height:1.6;overflow-wrap:anywhere}
+  #rendered:empty::before{content:'Antwort';color:var(--muted)}
+  #rendered h1,#rendered h2,#rendered h3,#rendered h4{line-height:1.3;margin:1.1em 0 .5em}
+  #rendered p{margin:.65em 0;white-space:pre-wrap}
+  #rendered ul,#rendered ol{padding-left:1.7em}
+  #rendered blockquote{border-left:3px solid var(--accent);margin:1em 0;padding:0 1em;color:var(--muted)}
+  #rendered hr{border:0;border-top:1px solid var(--border)}
+  #rendered table{border-collapse:collapse;margin:1em 0;display:block;overflow:auto}
+  #rendered td,#rendered th{border:1px solid #414b60;padding:7px 12px;text-align:left}
+  #rendered th{background:#252d3e}
+  #rendered code{font-family:Consolas,"Cascadia Code",monospace;font-size:.94em;background:#10131a;padding:2px 5px;border-radius:4px}
+  #rendered pre{margin:0;padding:14px;overflow:auto;white-space:pre;tab-size:2;background:#10131a;line-height:1.5}
+  #rendered pre code{padding:0;background:none;white-space:pre;overflow-wrap:normal}
+  .codebox{border:1px solid #343e52;border-radius:8px;overflow:hidden;margin:1em 0}
+  .codebar{display:flex;justify-content:space-between;align-items:center;background:#252d3e;padding:5px 12px;color:var(--muted);font-size:13px}
+  .codebar button{padding:4px 10px;font-size:13px}
+  .kw{color:#c792ea}.str{color:#addb67}.com{color:#8797ac;font-style:italic}.num{color:#f5ad72}
+  #out,#think,#prompt{font-size:calc(var(--reader-size) - 1px)}
+  [hidden]{display:none!important}
+  .spacer{flex:1}
+  .settings{margin:0 0 12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+  .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .settings-grid label{display:flex;flex-direction:column;gap:5px;font-size:13px}
+  select{font:inherit;border:1px solid var(--border);border-radius:10px;background:var(--panel-2);color:var(--text);padding:12px;width:100%}
+  .hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
+  .metric{border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--bg)}
+  .metric span{display:block;color:var(--muted);font-size:12px}
+  .metric b{font-size:19px;font-variant-numeric:tabular-nums;display:block;margin-top:4px}
+  #status{overflow-wrap:anywhere}
+  #out,#rendered{height:56vh}
+  .param-strip{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 12px;margin:0 0 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-size:13px;color:var(--muted)}
+  .param-strip strong{color:var(--text)}
+  .param-strip .param-value{color:var(--ok);font-weight:600}
+  .param-strip .param-error{color:var(--danger)}
+  .param-strip span{overflow-wrap:anywhere}
+
+
+
+body{padding:12px}.wrap{max-width:1440px}.panel{padding:18px}.chat-tools select{width:auto;flex:1;min-width:150px}.chat-tools button{font-size:13px;padding:7px 10px}
+#conversation{min-height:120px;margin:16px 0;display:flex;flex-direction:column;gap:20px}.turn{min-width:0;border-bottom:1px solid var(--border);padding:0 0 20px}.user-msg{white-space:pre-wrap;overflow-wrap:anywhere;background:#294365;border-radius:14px 14px 4px 14px;margin:12px 0 16px auto;padding:14px 18px;max-width:85%;width:fit-content}.role-label{font-size:13px;color:var(--muted);font-weight:600;margin:8px 0}.answer-body{font-size:var(--reader-size);line-height:1.6;overflow-wrap:anywhere}.answer-body p{white-space:pre-wrap}.answer-body pre{overflow:auto;background:#10131a;padding:14px;margin:0;white-space:pre}.answer-body code{font-family:Consolas,monospace}.answer-body table{border-collapse:collapse;display:block;overflow:auto}.answer-body td,.answer-body th{border:1px solid var(--border);padding:7px 12px}.answer-body blockquote{border-left:3px solid var(--accent);padding-left:12px}.answer-body details{margin-top:8px}.turn-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}.turn-meta button{font-size:12px;padding:5px 8px}.composer{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--border);padding:10px 0 2px;z-index:2}.composer #prompt{height:90px;min-height:55px}.composer .buttons{margin:6px 0}.composer .hint{margin:4px 0}#rendered{height:auto;min-height:80px;resize:none;overflow:visible}#out{height:220px}.empty-chat{color:var(--muted);text-align:center;padding:30px 8px}#liveTurn{scroll-margin-bottom:230px}.turn .param-strip{margin:8px 0}.raw-answer{white-space:pre-wrap;overflow-wrap:anywhere}.thinking-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}.context-track{height:6px;background:var(--border);border-radius:8px;overflow:hidden;margin-top:6px}.context-fill{height:100%;background:var(--accent)}
+
+body{height:100dvh;overflow:hidden}.wrap{height:100%}.panel{height:100%;display:flex;flex-direction:column;overflow:hidden}.panel>h2,.panel>.row,.panel>.settings,.panel>#contextInfo,.panel>.composer{flex:none}.panel>.settings[open]{max-height:32vh;overflow:auto}.panel>h2{margin-bottom:8px}.panel>.row{margin-bottom:8px}#chatScroll{flex:1;min-height:0;overflow:auto;padding:0 12px 0 2px;scrollbar-gutter:stable}.composer{position:static;flex:none}.composer #prompt{height:76px}#liveTurn{scroll-margin-bottom:0}.chat-tools{margin-bottom:4px}.answer-body pre{max-width:100%}.turn-meta{overflow-wrap:anywhere}.raw-answer{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-height:600px){.panel>.settings[open]{max-height:20vh}.composer #prompt{height:50px}.panel h2{font-size:18px}.composer .hint{font-size:11px}}
+
+#searchResults{max-height:22vh;overflow:auto;display:grid;gap:5px;margin-bottom:8px}#searchResults button{text-align:left;font-size:13px;padding:7px;overflow-wrap:anywhere}#chatSearch{width:auto;flex:1;min-width:160px;padding:8px}#attachmentInfo{max-height:65px;overflow:auto;font-size:12px;color:var(--muted)}#attachmentInfo button{padding:3px 6px;font-size:12px;margin:3px}dialog{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;width:min(1200px,95vw);max-height:90vh;overflow:auto}dialog::backdrop{background:#0009}.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.compare-grid section{min-width:0;border:1px solid var(--border);padding:12px;border-radius:8px}.compare-grid pre{overflow:auto}.compare-grid select{margin-bottom:10px}.compare-grid .user-msg{max-width:100%;margin:6px 0}.edit-tools{text-align:right;margin:-8px 0 10px}.edit-tools button{font-size:12px;padding:4px 8px}#printArea{display:none}@media(max-width:700px){.compare-grid{grid-template-columns:1fr}}@media print{body{height:auto;overflow:visible;background:white;color:black;padding:0}.wrap,dialog{display:none!important}#printArea{display:block!important;color:#111;background:white;font:11pt system-ui,sans-serif}#printArea .user-msg{background:#eee;color:#111;max-width:100%;margin:8px 0}#printArea pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f4f4;color:#111}#printArea .kw,#printArea .str,#printArea .com,#printArea .num{color:#111}#printArea .codebar{background:#eee;color:#111}#printArea .turn{border-color:#aaa}#printArea .turn-meta,#printArea .role-label{color:#444}#printArea table{border-collapse:collapse}#printArea td,#printArea th{border:1px solid #aaa;padding:4px}#printArea button{display:none}#printArea h2,#printArea h3{break-after:avoid}#printArea pre{break-inside:auto}}
+body[data-stats="hidden"] .stats-compact,body:not([data-stats="detailed"]) .stats-detail{display:none!important}
+#liveCompact{font-size:12px;color:var(--muted);margin:8px 0}body[data-stats="detailed"] #liveCompact{display:none} .stats-options select{width:auto}.stats-options input[type=checkbox]{width:auto;margin:0 5px 0 0}.stats-options label{display:inline-flex;align-items:center;gap:6px}.stats-options{flex-wrap:wrap}
+ .app-credit{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:normal}.app-credit a,#aboutDialog a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}.app-credit button{font-size:12px;padding:5px 9px}#aboutDialog{width:min(520px,92vw)}#aboutDialog p{line-height:1.6;overflow-wrap:anywhere}#aboutDialog .about-footer{color:var(--muted);font-size:13px}
+</style>
+<div class="wrap">
+  <div class="panel">
+    <h2 style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">Basalt – Local AI Chat <span class="app-credit"><span>V2.6.2</span><a href="https://www.jakobrohrbach.ch/" target="_blank" rel="noopener noreferrer">www.jakobrohrbach.ch</a><button id="openAbout" type="button">About / Impressum</button></span></h2>
+    <div class="row">
+      <label for="api">API</label>
+      <input class="api" id="api" value="http://127.0.0.1:8080">
+    </div>
+    <details class="settings">
+      <summary>Modellparameter</summary>
+      <div class="settings-grid">
+        <label>Reasoning Effort<select id="effort"><option value="">Modellstandard</option><option value="none">None</option><option value="low">Low</option><option value="high">High</option><option value="max">Max</option></select></label>
+        <label>Temperature<input id="temperature" type="number" min="0" max="2" step="0.05" placeholder="Standard"></label>
+        <label>Top P<input id="topP" type="number" min="0" max="1" step="any" placeholder="Standard"></label>
+        <label>Top K<input id="topK" type="number" min="0" step="1" placeholder="Standard"></label>
+        <label>Max. Ausgabetokens<input id="maxTokens" type="number" min="1" step="1" placeholder="Standard"></label>
+        <label>Seed (optional)<input id="seed" type="number" min="0" step="1" placeholder="Zufällig / Standard"></label>
+      </div>
+      <div class="row" style="margin:8px 0 0"><button id="resetParams" type="button">Modellstandards wiederherstellen</button><button id="engineChatDefaults" type="button">API-Standards wiederherstellen</button><button id="copyStats" class="stats-detail" type="button">Messwerte kopieren</button><span id="modelInfo" class="hint"></span></div>
+      <p class="hint">Leere Felder werden nicht an die API gesendet (API-Standard; tatsächlicher interner Wert nicht bekannt). Das Ausgabelimit kann auch Thinking-Tokens einschliessen; zu kleine Limits können Antworten abschneiden.</p>
+    </details>
+    <div class="row chat-tools">
+      <label for="chatList">Lokale Chats</label><select id="chatList" aria-label="Chat auswählen"></select>
+      <button id="rename">Umbenennen</button><button id="deleteChat">Löschen</button>
+      <button id="exportJson">JSON exportieren</button><button id="exportMd">Markdown exportieren</button><button id="exportHtml">HTML exportieren</button><button id="printChat">PDF / Drucken</button><button id="compare">Antworten vergleichen</button>
+      <button id="importChat">JSON importieren</button><input id="importFile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <div class="row chat-tools"><input id="chatSearch" type="search" placeholder="Alle lokalen Chats durchsuchen …" aria-label="Chats durchsuchen"><span id="searchCount" class="hint"></span></div><div id="searchResults" hidden></div>
+    <div class="row stats-options"><label for="statsMode">Messwerte</label><select id="statsMode"><option value="hidden">Hidden – Aus</option><option value="compact" selected>Compact – Kurz</option><option value="detailed">Detailed – Details</option></select><label><input type="checkbox" id="exportStats">Messwerte und Parameter exportieren</label></div>
+    <div id="contextInfo" class="hint"></div>
+    <main id="chatScroll"><div id="conversation" aria-label="Gesprächsverlauf"></div>
+    <section id="liveTurn" hidden><div id="livePrompt" class="user-msg"></div><div class="role-label">Basalt · laufende Antwort</div>
+    <span id="status" role="status"></span>
+    <div id="liveCompact" class="stats-compact" aria-live="off"></div><div class="metrics stats-detail" aria-label="Messwerte">
+      <div class="metric"><span>Gesamtdauer</span><b id="mTime">–</b></div>
+      <div class="metric"><span>Erstes Token (TTFT)</span><b id="mFirst">–</b></div>
+      <div class="metric"><span>Prompt-Tokens</span><b id="mPrompt">–</b></div>
+      <div class="metric"><span>Generierte Tokens</span><b id="mTotal">–</b></div>
+      <div class="metric"><span>Thinking-Tokens</span><b id="mThink">–</b></div>
+      <div class="metric"><span>Übrige Ausgabetokens*</span><b id="mAnswer">–</b></div>
+      <div class="metric"><span>Decode (geschätzt)</span><b id="mRate">–</b></div>
+      <div class="metric"><span>Gesamtrate</span><b id="mOverall">–</b></div>
+    </div>
+    <p class="hint stats-detail" style="margin:0 0 10px">* Generierte Tokens minus Thinking-Tokens, falls von der API gemeldet; kann auch Steuer-/Sondertokens enthalten. Raten sind clientseitige Messungen, nicht die exakte Engine-Statistik.</p>
+    <div id="requestParams" class="param-strip stats-detail" hidden></div>
+    <div id="rendered" aria-label="Formatierte Antwort"></div>
+    <textarea id="out" readonly placeholder="Antwort" hidden></textarea>
+    <details>
+      <summary>Thinking (falls separat geliefert)</summary>
+      <textarea id="think" readonly></textarea>
+    </details></section></main>
+    <div class="composer"><div id="activeParams" class="param-strip stats-detail" aria-live="polite"></div>
+    <textarea id="prompt" placeholder="Prompt eingeben"></textarea>
+    <div class="buttons">
+      <button id="send">Senden</button><button id="attach">Datei anhängen</button><input type="file" id="attachFile" multiple hidden accept=".txt,.md,.pas,.dpr,.dpk,.dfm,.fmx,.py,.js,.ts,.html,.css,.json,.xml,.csv,.log,.ini,.sql,.c,.cpp,.h,.hpp,.java,.cs,.sh,.ps1,.bat,.cmd,.yaml,.yml,.toml,.rs,.go,.rb,.php"><span id="attachmentInfo"></span>
+      <button id="stop">Stopp</button>
+      <button id="clear">Neuer Chat</button>
+      <button id="copy">Antwort kopieren</button>
+      <button id="rawToggle" aria-pressed="false" hidden>Rohtext anzeigen</button>
+      <span class="spacer"></span>
+      <button id="smaller" title="Schrift verkleinern">A−</button>
+      <button id="resetSize" title="Schriftgrösse zurücksetzen">100 %</button>
+      <button id="larger" title="Schrift vergrössern">A+</button>
+    </div>
+<div id="notice" role="status" class="hint"></div><p class="hint">Ctrl+Enter sendet. Chats werden lokal in diesem Browser gespeichert; JSON-Export dient als Sicherung. Keine externe Speicherung.</p></div>
+  </div>
+</div>
+<dialog id="aboutDialog" aria-labelledby="aboutTitle"><div class="row"><h2 id="aboutTitle" style="margin:0">About / Impressum</h2><span class="spacer"></span><form method="dialog"><button type="submit">Schliessen</button></form></div><p><strong>Basalt Portable Installer &amp; Local AI Chat</strong><br>Version 2.6.2</p><p>Bereitgestellt von Jakob Rohrbach<br><a href="https://www.jakobrohrbach.ch/" target="_blank" rel="noopener noreferrer">www.jakobrohrbach.ch</a></p><p>Unabhängiger Installer und Webclient. Kein offizielles Produkt der Basalt-Entwickler.</p><p>Basalt und die verwendeten Drittanbieter-Komponenten unterliegen ihren jeweiligen Lizenzbedingungen.</p><p class="about-footer">Die Website wird nur auf deinen ausdrücklichen Klick hin in einem neuen Tab geöffnet. Diese Verlinkung benötigt keine externen Ressourcen beim Chatbetrieb.</p></dialog>
+<dialog id="compareDialog"><div class="row"><h2 style="margin:0">Antwortvergleich</h2><span class="spacer"></span><button id="closeCompare">Schliessen</button></div><p class="hint">Wähle zwei gespeicherte Antworten, auch aus unterschiedlichen Chats oder importierten Modelltests. Verglichen werden Antwort, Modell, Anfrageparameter und Messwerte.</p><div class="compare-grid"><section><label for="compareA">Antwort A</label><select id="compareA"></select><div id="compareBodyA"></div></section><section><label for="compareB">Antwort B</label><select id="compareB"></select><div id="compareBodyB"></div></section></div></dialog><div id="printArea"></div>
+<script>
+const $=id=>document.getElementById(id);
+$('openAbout').onclick=()=>$('aboutDialog').showModal();
+let history=[],ctrl=null;
+let chats=[],activeChat=null,chatStore=null,contextLimit=0,storageFailed=false;
+
+// Deliberately small, offline Markdown renderer. All model text is escaped.
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function inline(s){
+  const pieces=s.split(/(`[^`\n]*`)/g);
+  return pieces.map((p,i)=>i%2?'<code>'+esc(p.slice(1,-1))+'</code>':esc(p).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/__([^_\n]+)__/g,'<strong>$1</strong>').replace(/(^|\s)\*([^*\n]+)\*/g,'$1<em>$2</em>').replace(/~~([^~\n]+)~~/g,'<s>$1</s>')).join('');
+}
+const pascalWords=new Set('absolute abstract and array as asm begin case class const constructor destructor dispinterface div do downto else end except exit exports file finalization finally for forward function goto if implementation in inherited initialization inline interface is label library mod nil not object of on operator or out overload override packed private procedure program property protected public published raise record repeat resourcestring result set shl shr static strict then threadvar to try type unit until uses var virtual while with xor true false integer boolean byte string char'.split(' '));
+function highlight(code,lang){
+  if(!/^(pascal|delphi|objectpascal|object-pascal|pas|dpr)$/i.test(lang)&&!(lang===''&&/\b(?:begin|unit|function|procedure)\b/i.test(code)))return esc(code);
+  let result='',last=0;
+  const re=/\/\/[^\n]*|\{[\s\S]*?\}|\(\*[\s\S]*?\*\)|'(?:''|[^'\n])*'|\$[0-9a-f]+|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b/gi;
+  for(const m of code.matchAll(re)){
+    result+=esc(code.slice(last,m.index));const t=m[0];
+    const cls=/^(\/\/|\{|\(\*)/.test(t)?'com':t[0]==="'"?'str':/^[\d$]/.test(t)?'num':pascalWords.has(t.toLowerCase())?'kw':'';
+    result+=cls?'<span class="'+cls+'">'+esc(t)+'</span>':esc(t);last=m.index+t.length;
+  }
+  return result+esc(code.slice(last));
+}
+let codeBlocks=[];
+function markdown(text){
+  const lines=text.replace(/\r\n?/g,'\n').split('\n');let html='',i=0;codeBlocks=[];
+  const cells=l=>l.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim());
+  const tableSep=l=>/^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(l||'');
+  const listRE=/^\s*([-+*]|\d+[.)])\s+(.+)$/;
+  while(i<lines.length){
+    let l=lines[i],m;
+    if(!l.trim()){i++;continue;}
+    if((m=l.match(/^\s*(`{3,}|~{3,})\s*([^\s]*)?.*$/))){
+      const fence=m[1],lang=m[2]||'';i++;let code=[];
+      while(i<lines.length&&!new RegExp('^\\s*'+fence[0]+'{'+fence.length+',}\\s*$').test(lines[i]))code.push(lines[i++]);
+      if(i<lines.length)i++;const raw=code.join('\n'),n=codeBlocks.push(raw)-1;
+      html+='<div class="codebox"><div class="codebar"><span>'+esc(lang||'Code')+'</span><button type="button" data-code="'+n+'">Code kopieren</button></div><pre><code>'+highlight(raw,lang)+'</code></pre></div>';continue;
+    }
+    if((m=l.match(/^\s*(#{1,6})\s+(.+)$/))){const n=m[1].length;html+='<h'+n+'>'+inline(m[2])+'</h'+n+'>';i++;continue;}
+    if(/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(l)){html+='<hr>';i++;continue;}
+    if(l.includes('|')&&tableSep(lines[i+1])){
+      html+='<table><thead><tr>'+cells(l).map(c=>'<th>'+inline(c)+'</th>').join('')+'</tr></thead><tbody>';i+=2;
+      while(i<lines.length&&lines[i].trim()&&lines[i].includes('|'))html+='<tr>'+cells(lines[i++]).map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>';
+      html+='</tbody></table>';continue;
+    }
+    if((m=l.match(listRE))){const tag=/^\d/.test(m[1])?'ol':'ul';html+='<'+tag+'>';while(i<lines.length&&(m=lines[i].match(listRE))&&(/^\d/.test(m[1])?'ol':'ul')===tag){html+='<li>'+inline(m[2])+'</li>';i++;}html+='</'+tag+'>';continue;}
+    if(/^\s*>/.test(l)){let q=[];while(i<lines.length&&/^\s*>/.test(lines[i]))q.push(lines[i++].replace(/^\s*>\s?/,''));html+='<blockquote>'+inline(q.join('\n'))+'</blockquote>';continue;}
+    let para=[l];i++;while(i<lines.length&&lines[i].trim()&&!/^\s*(?:#{1,6}\s|`{3,}|~{3,}|>|-{3,}\s*$|\*{3,}\s*$|_{3,}\s*$)/.test(lines[i])&&!listRE.test(lines[i])&&!(lines[i].includes('|')&&tableSep(lines[i+1])))para.push(lines[i++]);html+='<p>'+inline(para.join('\n'))+'</p>';
+  }
+  return html;
+}
+let renderTimer=null,rawMode=false;
+function renderNow(){if(renderTimer!==null){clearTimeout(renderTimer);renderTimer=null;}const el=$('rendered');const follow=nearBottom();el.innerHTML=markdown($('out').value);if(follow)scrollBottom();}
+function scheduleRender(){if(renderTimer===null)renderTimer=setTimeout(renderNow,100);}
+$('rendered').addEventListener('click',async e=>{const b=e.target.closest('button[data-code]');if(!b)return;const text=codeBlocks[Number(b.dataset.code)];if(text===undefined)return;try{await navigator.clipboard.writeText(text);status('Code kopiert');}catch{const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();status(ok?'Code kopiert':'Kopieren fehlgeschlagen');}});
+$('rawToggle').onclick=()=>{rawMode=!rawMode;$('out').hidden=!rawMode;$('rendered').hidden=rawMode;$('rawToggle').textContent=rawMode?'Formatierte Ansicht':'Rohtext anzeigen';$('rawToggle').setAttribute('aria-pressed',String(rawMode));if(!rawMode)renderNow();};
+let fontSize=16;function size(n){fontSize=Math.max(12,Math.min(28,n));document.documentElement.style.setProperty('--reader-size',fontSize+'px');$('resetSize').textContent=Math.round(fontSize/16*100)+' %';}
+$('smaller').onclick=()=>size(fontSize-1);$('larger').onclick=()=>size(fontSize+1);$('resetSize').onclick=()=>size(16);
+
+const fields={temperature:'temperature',topP:'top_p',topK:'top_k',maxTokens:'max_tokens',seed:'seed'};
+let lastStats=null;
+function params(){
+  const result={};
+  if($('effort').value)result.reasoning_effort=$('effort').value;
+  for(const [id,key] of Object.entries(fields)){
+    const el=$(id);
+    if(el.validity.badInput)throw Error('Ungültiger Parameter: '+key);
+    if(el.value.trim()==='')continue;
+    const value=el.valueAsNumber;
+    if(key==='top_p' && !(value>0 && value<=1))throw Error('Top P muss grösser als 0 und höchstens 1 sein. Für Modellstandard Feld leeren.');
+    if(!el.checkValidity()||!Number.isFinite(value))throw Error('Ungültiger Parameter: '+key);
+    result[key]=value;
+  }
+  return result;
+}
+function lockParams(lock){for(const id of ['api','effort',...Object.keys(fields),'resetParams','engineChatDefaults'])$(id).disabled=lock;}
+function resetMetrics(){$('liveCompact').textContent='';lastStats=null;for(const id of ['mTime','mFirst','mPrompt','mTotal','mThink','mAnswer','mRate','mOverall'])$(id).textContent='–';}
+function metrics(t,first,usage,last){
+  const elapsed=(performance.now()-t)/1000;
+  const total=usage?.completion_tokens,thinking=usage?.completion_tokens_details?.reasoning_tokens;
+  const decode=first&&last>first?(last-first)/1000:0;
+  $('mTime').textContent=elapsed.toFixed(2)+' s';
+  $('mFirst').textContent=first?((first-t)/1000).toFixed(2)+' s':'–';
+  $('mPrompt').textContent=usage?.prompt_tokens??'–';
+  $('mTotal').textContent=total??'–';
+  $('mThink').textContent=thinking??'–';
+  $('mAnswer').textContent=Number.isFinite(total)&&Number.isFinite(thinking)&&total>=thinking?total-thinking:'–';
+  $('mRate').textContent=Number.isFinite(total)&&total>1&&decode>0?((total-1)/decode).toFixed(1)+' T/s':'–';
+  $('mOverall').textContent=Number.isFinite(total)&&elapsed>0?(total/elapsed).toFixed(1)+' T/s':'–';
+  $('liveCompact').textContent=[$('mRate').textContent!=='–'&&$('mRate').textContent, $('mTime').textContent, Number.isFinite(total)&&total+' Tokens'].filter(Boolean).join(' · ');
+}
+const chatFields={effort:'reasoning_effort',...fields};
+let modelDefaults={},storageKey=null,initializing=true;
+const paramLabels={reasoning_effort:'Reasoning',temperature:'Temperature',top_p:'Top P',top_k:'Top K',max_tokens:'Max. Tokens',seed:'Seed'};
+function showParamStrip(id,title,values,model=''){
+  const el=$(id);el.replaceChildren();
+  const heading=document.createElement('strong');heading.textContent=title;el.append(heading);
+  if(model){const m=document.createElement('span');m.textContent=model;el.append(m);}
+  for(const [key,label] of Object.entries(paramLabels)){
+    const item=document.createElement('span');item.append(label+': ');
+    const v=document.createElement('span');v.className='param-value';
+    v.textContent=values[key]??'API-Standard';item.append(v);el.append(item);
+  }
+  el.hidden=false;
+}
+function refreshActiveParams(){
+  if(initializing){$('activeParams').textContent='Modellprofil wird geladen …';return;}
+  try{showParamStrip('activeParams','Nächste Anfrage',params());}
+  catch(e){const el=$('activeParams');el.replaceChildren();const msg=document.createElement('span');msg.className='param-error';msg.textContent=e.message;el.append(msg);}
+}
+function applyChatValues(values){
+  for(const [id,key] of Object.entries(chatFields))$(id).value=values[key]??'';
+}
+function saveChatValues(){
+  if(initializing||!storageKey)return;
+  try{const values=params();localStorage.setItem(storageKey,JSON.stringify(values));}catch{}
+}
+for(const id of Object.keys(chatFields)){ $(id).addEventListener('change',()=>{saveChatValues();refreshActiveParams();}); $(id).addEventListener('input',refreshActiveParams); }
+$('resetParams').onclick=()=>{applyChatValues(modelDefaults);saveChatValues();refreshActiveParams();status('Modellprofil-Standards wiederhergestellt');};
+$('engineChatDefaults').onclick=()=>{applyChatValues({});saveChatValues();refreshActiveParams();status('API-Standards: keine Parameter überschrieben');};
+async function loadChatDefaults(){
+  $('send').disabled=true;lockParams(true);lockChat(true);$('clear').disabled=true;refreshActiveParams();
+  try{
+    const r=await fetch('model-defaults.json',{cache:'no-store',signal:AbortSignal.timeout(5000)});
+    if(!r.ok)throw Error('HTTP '+r.status);
+    const config=await r.json();
+    if(config.schemaVersion!==1||typeof config.storageKey!=='string')throw Error('Ungültiges Modellprofil');
+    modelDefaults=config.chatDefaults??{};
+    storageKey='basalt-chat-v1:'+config.storageKey;
+    applyChatValues(modelDefaults);
+    try{const saved=localStorage.getItem(storageKey);if(saved!==null){applyChatValues(JSON.parse(saved));try{params()}catch{applyChatValues(modelDefaults)}}}catch{}
+    $('modelInfo').textContent=config.model??'';
+    if(Number.isInteger(config.apiPort)&&config.apiPort>=1024&&config.apiPort<=65535)$('api').value='http://127.0.0.1:'+config.apiPort;
+    contextLimit=Number(config.contextSize)||0;
+    chatStore='basalt-conversations-v2:'+config.storageKey;
+  }catch{applyChatValues({});status('Kein Modellprofil geladen; API-Standards werden verwendet.');}
+  finally{initializing=false;$('send').disabled=false;lockParams(false);refreshActiveParams();loadConversations();lockChat(false);$('clear').disabled=false;}
+}
+$('copyStats').onclick=async()=>{if(!lastStats){status('Noch keine abgeschlossene Messung');return;}const text=JSON.stringify(lastStats,null,2);try{await navigator.clipboard.writeText(text);status('Messwerte kopiert');}catch{const el=document.createElement('textarea');el.value=text;document.body.append(el);el.select();try{status(document.execCommand('copy')?'Messwerte kopiert':'Kopieren fehlgeschlagen');}catch{status('Kopieren fehlgeschlagen');}el.remove();}};
+function status(s){$('status').textContent=s;$('notice').textContent=s+(storageFailed?' | Lokaler Speicher nicht verfügbar – bitte exportieren.':'')}
+$('send').onclick=async()=>{
+  if(ctrl||initializing)return;
+  let p=$('prompt').value.trim();
+  if(attachments.length)p=[p,...attachments.map(a=>"\n--- Datei: "+a.name+" ---\n"+a.text+"\n--- Ende Datei ---")].filter(Boolean).join("\n\n");
+  if(!p)return;
+  let options;try{options=params();}catch(e){status(e.message);return;}
+  saveChatValues();
+  attachments=[];renderAttachments();
+  if(!activeChat)newChat();
+  $('livePrompt').textContent=p;$('liveTurn').hidden=false;$('prompt').value='';scrollBottom();
+  let base=$('api').value.trim().replace(/\/$/,'');
+  ctrl=new AbortController();
+  $('send').disabled=true;
+  lockChat(true);$('clear').disabled=true;
+  lockParams(true);resetMetrics();$('requestParams').hidden=true;status('Verbinde mit Basalt …');
+  $('out').value='';
+  $('think').value='';
+  renderNow();
+  let t=performance.now(),first=0,last=0,usage=null,finish='',model='',receivedDone=false;
+  try{
+    let r=await fetch(base+'/v1/models',{signal:ctrl.signal});
+    if(!r.ok)throw Error('Modelle: HTTP '+r.status);
+    const list=(await r.json()).data;const selected=list?.find(m=>m.status?.value==='loaded')??list?.[0];
+    if(!selected?.id)throw Error('Kein Modell verfügbar');model=selected.id;
+    $('modelInfo').textContent=model+(selected.context_length?' | Kontext: '+selected.context_length:'');
+    if(Number(selected.context_length)>0)contextLimit=Number(selected.context_length);
+    if(options.reasoning_effort&&selected.reasoning?.supported_efforts&&!selected.reasoning.supported_efforts.includes(options.reasoning_effort))throw Error('Reasoning-Stufe wird vom Modell nicht unterstützt');
+    showParamStrip('requestParams','Parameter der Anfrage',options,model);
+    t=performance.now();
+    r=await fetch(base+'/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model,
+        ...options,
+        messages:[...history,{role:'user',content:p}],
+        stream:true,
+        stream_options:{include_usage:true}
+      }),
+      signal:ctrl.signal
+    });
+    if(!r.ok)throw Error(await r.text());
+    let reader=r.body.getReader(),dec=new TextDecoder(),buf='';
+    function line(l){
+      if(!l.startsWith('data:'))return;
+      let s=l.slice(5).trim();
+      if(s==='[DONE]'){receivedDone=true;return;}if(!s)return;
+      let j=JSON.parse(s);
+      if(j.error)throw Error(JSON.stringify(j.error));
+      if(j.usage)usage=j.usage;
+      let c=j.choices?.[0],d=c?.delta||{};
+      if(c?.finish_reason)finish=c.finish_reason;
+      if(d.content||d.reasoning_content||d.reasoning){
+        last=performance.now();if(!first)first=last;
+        $('out').value+=d.content||'';
+        $('think').value+=d.reasoning_content||d.reasoning||'';
+        if(rawMode)$('out').scrollTop=$('out').scrollHeight;
+        scheduleRender();
+        metrics(t,first,usage,last);
+        status('Generiert … '+((performance.now()-t)/1000).toFixed(1)+' s');
+      }
+    }
+    while(true){
+      let {value,done}=await reader.read();
+      if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      let lines=buf.split('\n');
+      buf=lines.pop();
+      lines.forEach(line);
+    }
+    buf+=dec.decode();
+    if(buf.trim())line(buf);
+    if(!receivedDone&&!finish)throw Error('Stream ohne Abschluss beendet – Antwort möglicherweise unvollständig');
+
+    let sec=(performance.now()-t)/1000;
+    metrics(t,first,usage,last);
+    lastStats={model,parameters:options,finish_reason:finish,usage,elapsed_seconds:sec,ttft_seconds:first?(first-t)/1000:null,decode_estimate:$('mRate').textContent,overall_rate:$('mOverall').textContent};
+    $('liveTurn').hidden=true;
+    addTurn(p,$('out').value,$('think').value,lastStats,finish==='length'?'Tokenlimit erreicht':'',true);
+    status('Fertig'+(finish==='length'?' – Tokenlimit erreicht, Antwort ggf. unvollständig':''));
+  }catch(e){
+    const msg=e.name==='AbortError'?'Abgebrochen':String(e);$('liveTurn').hidden=true;
+    addTurn(p,$('out').value,$('think').value,{model,parameters:options,finish_reason:'error',usage},msg,false);
+    $('prompt').value=p;status(msg+' – nicht in den Modellkontext übernommen');
+  }finally{
+    renderNow();$('liveTurn').hidden=true;
+    ctrl=null;lockChat(false);if(nearBottom())scrollBottom();
+    $('send').disabled=false;
+    $('clear').disabled=false;lockParams(false);
+  }
+};
+$('stop').onclick=()=>ctrl?.abort();
+
+function nearBottom(){const el=$('chatScroll');return el.scrollHeight-el.scrollTop-el.clientHeight<200;}
+function scrollBottom(){const el=$('chatScroll');el.scrollTop=el.scrollHeight;}
+function uid(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function lockChat(b){for(const id of ['chatList','rename','deleteChat','exportJson','exportMd','exportHtml','printChat','compare','importChat','chatSearch','attach'])$(id).disabled=b;}
+function persist(){if(!chatStore){storageFailed=true;return;}try{localStorage.setItem(chatStore,JSON.stringify({version:1,active:activeChat?.id,chats}));storageFailed=false;}catch{storageFailed=true;$('notice').textContent='Lokaler Speicher voll/nicht verfügbar. Bitte Chat exportieren.';}}
+function cleanStats(x){if(!x||typeof x!=='object')return null;const o={};for(const k of ['model','finish_reason','decode_estimate','overall_rate'])if(typeof x[k]==='string')o[k]=x[k];for(const k of ['elapsed_seconds','ttft_seconds'])if(Number.isFinite(x[k]))o[k]=x[k];o.parameters={};for(const k of Object.keys(paramLabels))if(typeof x.parameters?.[k]==='string'||Number.isFinite(x.parameters?.[k]))o.parameters[k]=x.parameters[k];if(x.usage&&typeof x.usage==='object'){o.usage={};for(const k of ['prompt_tokens','completion_tokens','total_tokens'])if(Number.isFinite(x.usage[k])&&x.usage[k]>=0)o.usage[k]=x.usage[k];const n=x.usage.completion_tokens_details?.reasoning_tokens;if(Number.isFinite(n)&&n>=0)o.usage.completion_tokens_details={reasoning_tokens:n};const cached=x.usage.prompt_tokens_details?.cached_tokens;if(Number.isFinite(cached)&&cached>=0)o.usage.prompt_tokens_details={cached_tokens:cached};}return o;}
+function cleanChat(x){if(!x||typeof x.title!=='string'||!Array.isArray(x.turns))throw Error('Ungültiger Chat');return {id:uid(),title:x.title.slice(0,160)||'Chat',turns:x.turns.map(t=>{if(!t||typeof t.prompt!=='string'||typeof t.answer!=='string')throw Error('Ungültige Nachricht');return {prompt:t.prompt,answer:t.answer,thinking:typeof t.thinking==='string'?t.thinking:'',stats:cleanStats(t.stats),note:typeof t.note==='string'?t.note:'',include:t.include===true};})};}
+function loadConversations(){if(!chatStore)chatStore='basalt-conversations-v2:standalone';try{const data=JSON.parse(localStorage.getItem(chatStore)||'null');if(data?.version===1&&Array.isArray(data.chats)){chats=data.chats.map(x=>{const c=cleanChat(x);if(typeof x.id==='string')c.id=x.id;return c;});activeChat=chats.find(c=>c.id===data.active)||chats[0];}}catch(e){status('Gespeicherte Chats konnten nicht geladen werden: '+e.message);chatStore=null;storageFailed=true;}if(!activeChat)newChat();else switchChat(activeChat);}
+function updateList(){const l=$('chatList');l.replaceChildren();for(const c of chats){const o=document.createElement('option');o.value=c.id;o.textContent=c.title;l.append(o);}l.value=activeChat?.id||'';renderSearch();}
+function updateContext(){const el=$('contextInfo');el.replaceChildren();const t=activeChat?.turns.filter(x=>x.include).at(-1);const n=t?.stats?.usage?.total_tokens;if(!Number.isFinite(n)){el.textContent=contextLimit?'Kontextlimit: '+contextLimit.toLocaleString('de-CH')+' Tokens · noch keine API-Messung':'Kontextlimit unbekannt';return;}el.textContent='Letzte API-Messung: '+n.toLocaleString('de-CH')+' Tokens'+(contextLimit?' / '+contextLimit.toLocaleString('de-CH'):'')+' · inkl. Thinking; nächster Prompt kann abweichen.';if(contextLimit){const track=document.createElement('div');track.className='context-track';const fill=document.createElement('div');fill.className='context-fill';fill.style.width=Math.min(100,100*n/contextLimit)+'%';track.append(fill);el.append(track);}}
+function switchChat(c){attachments=[];renderAttachments();activeChat=c;history=c.turns.filter(t=>t.include).flatMap(t=>[{role:'user',content:t.prompt},{role:'assistant',content:t.answer}]);$('conversation').replaceChildren();for(const t of c.turns)renderTurn(t);if(!c.turns.length){const el=document.createElement('div');el.className='empty-chat';el.textContent='Neue Konversation – schreibe deine erste Nachricht.';$('conversation').append(el);}$('liveTurn').hidden=true;$('prompt').value='';$('out').value='';$('think').value='';resetMetrics();lastStats=c.turns.at(-1)?.stats||null;updateContext();updateList();persist();scrollBottom();}
+function newChat(){if(activeChat&&!activeChat.turns.length){switchChat(activeChat);return;}const c={id:uid(),title:'Neuer Chat',turns:[]};chats.unshift(c);switchChat(c);}
+async function copyText(text){try{await navigator.clipboard.writeText(text);status('Kopiert');}catch{const el=document.createElement('textarea');el.value=text;document.body.append(el);el.select();try{status(document.execCommand('copy')?'Kopiert':'Kopieren fehlgeschlagen');}catch{status('Kopieren fehlgeschlagen');}el.remove();}}
+function makeButton(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b;}
+function renderTurn(t){const box=document.createElement('article');box.className='turn';const q=document.createElement('div');q.className='user-msg';q.textContent=t.prompt;box.append(q);const tools=document.createElement('div');tools.className='edit-tools';tools.append(makeButton('Bearbeiten / neuer Zweig',()=>branchTurn(t,true)),makeButton('Erneut senden / neuer Zweig',()=>branchTurn(t,false)));box.append(tools);const role=document.createElement('div');role.className='role-label';role.textContent='Basalt'+(t.stats?.model?' · '+t.stats.model:'');box.append(role);const answer=document.createElement('div');answer.className='answer-body';answer.innerHTML=markdown(t.answer);let blocks=codeBlocks.slice();answer.addEventListener('click',e=>{const b=e.target.closest('button[data-code]');if(b)copyText(blocks[Number(b.dataset.code)]||'');});box.append(answer);const meta=document.createElement('div');meta.className='turn-meta';const st=t.stats||{};const brief=document.createElement('span');brief.className='stats-compact';brief.textContent=[st.decode_estimate&&st.decode_estimate!=='–'&&st.decode_estimate+' (Decode)',Number.isFinite(st.elapsed_seconds)&&st.elapsed_seconds.toFixed(2)+' s',st.usage?.completion_tokens!=null&&st.usage.completion_tokens+' Tokens'].filter(Boolean).join(' · ');meta.append(brief);if(t.note){const note=document.createElement('span');note.textContent=t.note;meta.append(note);}box.append(meta);const details=document.createElement('details');details.className='stats-detail';details.open=true;const sum=document.createElement('summary');sum.textContent='Anfrageparameter und Messwerte';details.append(sum);const pre=document.createElement('pre');pre.className='raw-answer';pre.textContent=JSON.stringify(st,null,2);details.append(pre);const strip=document.createElement('div');strip.className='param-strip stats-detail';for(const [k,label] of Object.entries(paramLabels)){const v=document.createElement('span');v.textContent=label+': '+(st.parameters?.[k]??'API-Standard');strip.append(v);}box.append(strip);box.append(details);const copyMetric=makeButton('Messwerte kopieren',()=>copyText(JSON.stringify(st,null,2)));copyMetric.className='stats-detail';meta.append(makeButton('Antwort kopieren',()=>copyText(t.answer)),copyMetric,makeButton('Rohtext',()=>{answer.classList.toggle('raw-answer');if(answer.classList.contains('raw-answer'))answer.textContent=t.answer;else{answer.innerHTML=markdown(t.answer);blocks=codeBlocks.slice();}}));if(t.thinking){const d=document.createElement('details');const sm=document.createElement('summary');sm.textContent='Thinking';const tx=document.createElement('div');tx.className='thinking-text';tx.textContent=t.thinking;d.append(sm,tx);box.append(d);}$('conversation').append(box);}
+function addTurn(prompt,answer,thinking,stats,note,include){if(!activeChat.turns.length){activeChat.title=prompt.replace(/\s+/g,' ').slice(0,70);$('conversation').replaceChildren();}const t={prompt,answer,thinking,stats:cleanStats(stats),note,include};activeChat.turns.push(t);if(include)history.push({role:'user',content:prompt},{role:'assistant',content:answer});renderTurn(t);updateContext();updateList();persist();}
+function downloadText(text,name,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('clear').onclick=()=>{if(!ctrl)newChat();};$('chatList').onchange=()=>{if(!ctrl){const c=chats.find(x=>x.id===$('chatList').value);if(c)switchChat(c);}};
+$('rename').onclick=()=>{if(ctrl||!activeChat)return;const title=window.prompt('Chatname',activeChat.title);if(title?.trim()){activeChat.title=title.trim().slice(0,160);updateList();persist();}};
+$('deleteChat').onclick=()=>{if(ctrl||!activeChat||!confirm('Diesen lokalen Chat löschen?'))return;chats=chats.filter(c=>c!==activeChat);activeChat=null;if(chats.length)switchChat(chats[0]);else newChat();};
+$('exportJson').onclick=()=>{if(activeChat)downloadText(JSON.stringify({schemaVersion:1,chat:activeChat},null,2),'basalt-chat.json','application/json');};
+$('exportMd').onclick=()=>{if(activeChat)downloadText('# '+activeChat.title+'\n\n'+activeChat.turns.map(t=>'## Benutzer\n\n'+t.prompt+'\n\n## Basalt\n\n'+t.answer+'\n\n'+(t.note?'Status: '+t.note+'\n\n':'')+($('exportStats').checked?'```json\n'+JSON.stringify(t.stats,null,2)+'\n```':'')).join('\n\n---\n\n'),'basalt-chat.md','text/markdown;charset=utf-8');};
+$('importChat').onclick=()=>$('importFile').click();$('importFile').onchange=async()=>{try{const f=$('importFile').files[0];if(!f||ctrl)return;if(f.size>50*1024*1024)throw Error('Datei zu gross (max. 50 MiB)');const d=JSON.parse(await f.text());if(d.schemaVersion!==1)throw Error('Unbekanntes Chatformat');const c=cleanChat(d.chat);chats.unshift(c);switchChat(c);status('Chat importiert');}catch(e){status('Import fehlgeschlagen: '+e.message);}finally{$('importFile').value='';}};
+$('copy').onclick=()=>copyText(ctrl?$('out').value:(activeChat?.turns.at(-1)?.answer||''));
+$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('send').click();}});
+
+let attachments=[];
+const maxAttachmentBytes=256*1024;
+function renderAttachments(){const el=$('attachmentInfo');el.replaceChildren();attachments.forEach((a,i)=>{const b=makeButton(a.name+' ×',()=>{if(ctrl)return;attachments.splice(i,1);renderAttachments();});b.title='Anhang entfernen';el.append(b);});}
+$('attach').onclick=()=>{if(!ctrl&&!initializing)$('attachFile').click();};
+$('attachFile').onchange=async()=>{const chat=activeChat;try{for(const f of $('attachFile').files){if(ctrl||chat!==activeChat)break;if(f.size>maxAttachmentBytes||attachments.reduce((n,a)=>n+a.size,0)+f.size>maxAttachmentBytes)throw Error('Anhänge insgesamt maximal 256 KiB pro Anfrage');const bytes=new Uint8Array(await f.arrayBuffer());if(ctrl||chat!==activeChat)break;let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{throw Error('Nur UTF-8-Textdateien: '+f.name);}if(text.includes('\0'))throw Error('Binärdatei nicht unterstützt: '+f.name);attachments.push({name:f.name.replace(/[\r\n]/g,' '),text,size:f.size});renderAttachments();}status('Anhänge werden als Text mit der nächsten Anfrage an die eingestellte API gesendet und im lokalen Chat gespeichert. Kontextlimit beachten.');}catch(e){status(e.message);}finally{$('attachFile').value='';}};
+function renderSearch(){const term=$('chatSearch').value.trim().toLocaleLowerCase();const el=$('searchResults');el.replaceChildren();el.hidden=!term;$('searchCount').textContent='';if(!term)return;let hits=0;for(const c of chats){let matched=false;for(let i=0;i<c.turns.length;i++){const t=c.turns[i];const hay=t.prompt+'\n'+t.answer;const at=hay.toLocaleLowerCase().indexOf(term);if(at<0)continue;matched=true;hits++;if(hits<=100){const b=makeButton(c.title+' · Nachricht '+(i+1)+' · '+hay.slice(Math.max(0,at-35),at+term.length+60).replace(/\s+/g,' '),()=>{if(ctrl||initializing)return;switchChat(c);$('conversation').children[i]?.scrollIntoView({block:'start'});});el.append(b);}}if(!matched&&c.title.toLocaleLowerCase().includes(term)){hits++;if(hits<=100)el.append(makeButton(c.title,()=>{if(!ctrl&&!initializing)switchChat(c);}));}}$('searchCount').textContent=hits+' Treffer'+(hits>100?' (erste 100)':'');if(!hits)el.textContent='Keine Treffer.';}
+$('chatSearch').oninput=renderSearch;
+function branchTurn(t,edit){if(ctrl||initializing||!activeChat)return;const i=activeChat.turns.indexOf(t);if(i<0)return;const original=activeChat;const c={id:uid(),title:(original.title+' – Variante').slice(0,160),turns:JSON.parse(JSON.stringify(original.turns.slice(0,i)))};chats.unshift(c);switchChat(c);$('prompt').value=t.prompt;$('prompt').focus();status(edit?'Nachricht bearbeiten und senden. Originalchat bleibt erhalten.':'Originalnachricht übernommen. Parameter oder API bei Bedarf ändern und Senden drücken. Originalchat bleibt erhalten.');}
+function exportName(ext){return (activeChat.title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').trim().slice(0,100)||'basalt-chat')+'.'+ext;}
+function staticAnswer(text){return markdown(text).replace(/<button type="button" data-code="\d+">Code kopieren<\/button>/g,'');}
+function staticTurn(t,includeStats=true){const st=t.stats||{};const params=Object.entries(paramLabels).map(([k,label])=>label+': '+(st.parameters?.[k]??'API-Standard')).join(' · ');return '<article class="turn"><h3>Benutzer</h3><div class="user-msg">'+esc(t.prompt)+'</div><h3>Basalt'+(st.model?' · '+esc(st.model):'')+'</h3><div class="answer-body">'+staticAnswer(t.answer)+'</div>'+(t.note?'<p>'+esc(t.note)+'</p>':'')+(includeStats?'<p class="turn-meta">'+esc(params)+'</p><h4>Messwerte</h4><pre>'+esc(JSON.stringify(st,null,2))+'</pre>':'')+'</article>'; }
+function exportBody(c){return '<h1>'+esc(c.title)+'</h1><p class="role-label">Basalt Local AI Chat · V2.6.2 · '+esc(new Date().toLocaleString('de-CH'))+'</p>'+c.turns.map(t=>staticTurn(t,$('exportStats').checked)).join('');}
+const exportCss=`:root{color-scheme:dark}body{background:#0f1115;color:#e8ecf3;font:16px/1.6 system-ui,sans-serif;max-width:1100px;margin:32px auto;padding:0 20px;overflow-wrap:anywhere}.turn{border-bottom:1px solid #414b60;padding-bottom:20px;margin-bottom:24px}.user-msg{white-space:pre-wrap;background:#294365;padding:14px;border-radius:10px}.answer-body p{white-space:pre-wrap}pre{background:#10131a;padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}code{font-family:Consolas,monospace}.codebar{background:#252d3e;padding:4px 12px}.kw{color:#c792ea}.str{color:#addb67}.com{color:#8797ac}.num{color:#f5ad72}table{border-collapse:collapse;display:block;overflow:auto}td,th{border:1px solid #414b60;padding:7px 12px}.role-label,.turn-meta{color:#9aa7bd;font-size:13px}blockquote{border-left:3px solid #4ea1ff;padding-left:12px}@media print{:root{color-scheme:light}body{background:white;color:#111;margin:0;padding:0}pre,.user-msg,.codebar{background:#eee;color:#111}.kw,.str,.com,.num,.role-label,.turn-meta{color:#333}h2,h3{break-after:avoid}}`;
+$('exportHtml').onclick=()=>{if(!activeChat||ctrl)return;downloadText('<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>'+esc(activeChat.title)+'</title><style>'+exportCss+'</style></head><body>'+exportBody(activeChat)+'</body></html>',exportName('html'),'text/html;charset=utf-8');};
+$('printChat').onclick=()=>{if(!activeChat||ctrl)return;$('printArea').innerHTML=exportBody(activeChat);window.print();};window.addEventListener('afterprint',()=>{$('printArea').replaceChildren();});
+let comparison=[];
+function renderComparison(){for(const side of ['A','B']){const el=$('compareBody'+side);const t=comparison[Number($('compare'+side).value)]?.turn;el.innerHTML=t?staticTurn(t):'<p>Keine Antwort vorhanden.</p>';}}
+$('compare').onclick=()=>{if(ctrl||initializing)return;comparison=chats.flatMap(c=>c.turns.map((turn,i)=>({turn,label:c.title+' · '+(i+1)+' · '+(turn.stats?.model||'Modell unbekannt')})));if(!comparison.length){status('Noch keine Antworten zum Vergleichen.');return;}for(const side of ['A','B']){const el=$('compare'+side);el.replaceChildren();comparison.forEach((t,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=t.label;el.append(o);});el.selectedIndex=side==='B'&&comparison.length>1?1:0;}renderComparison();$('compareDialog').showModal();};
+$('compareA').onchange=renderComparison;$('compareB').onchange=renderComparison;$('closeCompare').onclick=()=>$('compareDialog').close();
+
+const statsPrefKey='basalt-stats-display-v1';
+function applyStatsPrefs(){document.body.dataset.stats=$('statsMode').value;try{localStorage.setItem(statsPrefKey,JSON.stringify({mode:$('statsMode').value,exportStats:$('exportStats').checked}));}catch{}}
+try{const pref=JSON.parse(localStorage.getItem(statsPrefKey)||'null');if(['hidden','compact','detailed'].includes(pref?.mode))$('statsMode').value=pref.mode;$('exportStats').checked=pref?.exportStats===true;}catch{}
+$('statsMode').onchange=applyStatsPrefs;$('exportStats').onchange=applyStatsPrefs;applyStatsPrefs();
+loadChatDefaults();
+</script>
+</html>

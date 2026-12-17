@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "source": "https://huggingface.co/florian862-art/Qwen4-35B-A3B-STQ-Basalt",
+  "models": [
+    {
+      "id": "stq-8",
+      "name": "Qwen4-35B-A3B-STQ-2.500bpw-8GB.basalt",
+      "repository": "florian862-art/Qwen4-35B-A3B-STQ-Basalt",
+      "url": "https://huggingface.co/florian862-art/Qwen4-35B-A3B-STQ-Basalt/resolve/main/Qwen4-35B-A3B-STQ-2.500bpw-8GB.basalt",
+      "sha256": "7479a2b8cad09a63312976c144fd13777f98747ab4bb749369c2ee0bf977c5c9",
+      "sizeGiB": 24.68,
+      "minVRAMMiB": 7800,
+      "minSystemRAMGiB": 30,
+      "recommendedFreeRAMGiB": 24,
+      "drafter": "mtp",
+      "recommendedContext": 32768,
+      "minEngineVersion": "0.7.3",
+      "runtimeDefaults": {
+        "contextSize": 32768,
+        "kvCache": "nvfp4",
+        "pleIO": "direct",
+        "scriptFilter": "auto",
+        "expertCache": "auto",
+        "drafter": "mtp"
+      },
+      "chatDefaults": {
+        "reasoning_effort": "low",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": null,
+        "max_tokens": null,
+        "seed": null
+      }
+    },
+    {
+      "id": "stq-12",
+      "name": "Qwen4-35B-A3B-STQ-2.750bpw-12GB.basalt",
+      "repository": "florian862-art/Qwen4-35B-A3B-STQ-Basalt",
+      "url": "https://huggingface.co/florian862-art/Qwen4-35B-A3B-STQ-Basalt/resolve/main/Qwen4-35B-A3B-STQ-2.750bpw-12GB.basalt",
+      "sha256": "67dd7dce59991038cd34e52a46a12ef51cebe9f1c5863a7328b127237de2518b",
+      "sizeGiB": 25.62,
+      "minVRAMMiB": 11700,
+      "minSystemRAMGiB": 30,
+      "recommendedFreeRAMGiB": 24,
+      "drafter": "",
+      "recommendedContext": 32768,
+      "minEngineVersion": "0.7.3",
+      "runtimeDefaults": {
+        "contextSize": 32768,
+        "kvCache": "nvfp4",
+        "pleIO": "direct",
+        "scriptFilter": "auto",
+        "expertCache": "auto",
+        "drafter": ""
+      },
+      "chatDefaults": {
+        "reasoning_effort": "low",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": null,
+        "max_tokens": null,
+        "seed": null
+      }
+    },
+    {
+      "id": "stq-16",
+      "name": "Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt",
+      "repository": "florian862-art/Qwen4-35B-A3B-STQ-Basalt",
+      "url": "https://huggingface.co/florian862-art/Qwen4-35B-A3B-STQ-Basalt/resolve/main/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt",
+      "sha256": "68764eee99973f03d2e5a1a52f89d29207b8abf6f7c2b84c7f9f8319d48b8703",
+      "sizeGiB": 26.56,
+      "minVRAMMiB": 15600,
+      "minSystemRAMGiB": 30,
+      "recommendedFreeRAMGiB": 24,
+      "drafter": "",
+      "recommendedContext": 32768,
+      "minEngineVersion": "0.7.3",
+      "runtimeDefaults": {
+        "contextSize": 32768,
+        "kvCache": "nvfp4",
+        "pleIO": "direct",
+        "scriptFilter": "auto",
+        "expertCache": "auto",
+        "drafter": ""
+      },
+      "chatDefaults": {
+        "reasoning_effort": "low",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": null,
+        "max_tokens": null,
+        "seed": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+============================================================
+                BASALT PORTABLE INSTALLER {{VERSION}}
+============================================================
+
+Provided by www.jakobrohrbach.ch
+
+This unofficial third-party installer downloads and configures
+Basalt, NVIDIA cuBLAS, uv, Python, the selected AI model and a
+local web chat interface.
+
+System requirements (installer policy):
+  - Windows x64 (Windows 10 build 18362 or newer)
+  - NVIDIA Blackwell GPU (compute capability 12.0)
+  - 8 GB VRAM class and 32 GB system RAM class
+  - Sufficient free disk space and an internet connection
+  - A compatible NVIDIA driver must already be installed
+
+Administrator privileges are not required.
+Please select an installation directory with write access.
+Model downloads may require several tens of GB.
+
+Review the source code and third-party licenses before use.
+This installer is provided as-is, without warranty.
+============================================================
